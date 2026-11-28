@@ -21,8 +21,8 @@ final class SignalsTest extends TestCase
     public function runThrough(): void
     {
         $logger = Mockery::mock(LoggerInterface::class);
-        $logger->expects('log')->with('debug', '[signals] Caught', ['listener' => 'signals', 'signal' => 'SIGINT'])->atLeast()->once();
-        $logger->expects('log')->with(self::isString(), self::isString(), self::isArray())->times(10);
+        $logger->expects('log')->with('debug', '[signals] Caught {signal} signal', ['listener' => 'signals', 'signal' => 'SIGINT'])->atLeast()->once();
+        $logger->expects('log')->with(self::isString(), self::isString(), self::isArray())->times(12);
 
         $loop = Mockery::mock(LoopInterface::class);
         /** @phpstan-ignore staticMethod.internal */

@@ -9,6 +9,7 @@ use Composer\IO\IOInterface;
 use Composer\Script\Event;
 use Mammatus\Composer\ContainerCompiler;
 use Mockery;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\Test;
 use WyriHaximus\TestUtilities\TestCase;
 
@@ -20,6 +21,7 @@ use const DIRECTORY_SEPARATOR;
 final class InstallerTest extends TestCase
 {
     #[Test]
+    #[DoesNotPerformAssertions]
     public function activateDoesNothing(): void
     {
         $installer = new ContainerCompiler();
@@ -27,11 +29,10 @@ final class InstallerTest extends TestCase
         $io        = Mockery::mock(IOInterface::class);
 
         $installer->activate($composer, $io);
-
-        self::expectNotToPerformAssertions();
     }
 
     #[Test]
+    #[DoesNotPerformAssertions]
     public function deactivateDoesNothing(): void
     {
         $installer = new ContainerCompiler();
@@ -39,11 +40,10 @@ final class InstallerTest extends TestCase
         $io        = Mockery::mock(IOInterface::class);
 
         $installer->deactivate($composer, $io);
-
-        self::expectNotToPerformAssertions();
     }
 
     #[Test]
+    #[DoesNotPerformAssertions]
     public function uninstallDoesNothing(): void
     {
         $installer = new ContainerCompiler();
@@ -51,8 +51,6 @@ final class InstallerTest extends TestCase
         $io        = Mockery::mock(IOInterface::class);
 
         $installer->uninstall($composer, $io);
-
-        self::expectNotToPerformAssertions();
     }
 
     #[Test]

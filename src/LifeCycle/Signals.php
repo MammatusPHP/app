@@ -44,14 +44,16 @@ final readonly class Signals implements Listener
 
         $handler = function (int $caughtSignal) use (&$handler): void {
             $caughtSName = self::SIGNALS[$caughtSignal] ?? 'unknown signal';
-            $this->logger->debug('Caught', ['signal' => $caughtSName]);
-            $this->eventDispatcher->dispatch(new Shutdown());
-            $this->logger->notice('Shutdown issued');
 
             foreach (self::SIGNALS as $signal => $signalName) {
                 Loop::removeSignal($signal, $handler);
                 $this->logger->debug('Removed signal listener', ['signal' => $signalName]);
             }
+
+            $this->logger->debug('Caught {signal} signal', ['signal' => $caughtSName]);
+            $this->logger->notice('Issuing shutdown');
+            $this->eventDispatcher->dispatch(new Shutdown());
+            $this->logger->notice('Shutdown issued');
         };
 
         foreach (self::SIGNALS as $signal => $signalName) {

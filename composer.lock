@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a457d65ce518c53adfd4c70929e02089",
+    "content-hash": "d7901761fb3b6d5b5c2730cc53035c5d",
     "packages": [
         {
             "name": "bramus/ansi-php",

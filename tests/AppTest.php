@@ -10,7 +10,6 @@ use Mammatus\DevApp\Handler;
 use Mammatus\ExitCode;
 use Mammatus\Groups\Groups;
 use Mammatus\LifeCycleEvents\Initialize;
-use Mammatus\Run;
 use Mockery;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerInterface;
@@ -23,24 +22,19 @@ use WyriHaximus\TestUtilities\TestCase;
 final class AppTest extends TestCase
 {
     #[Test]
-    public function runThrough(): void
+    public function bootThroughWithoutStartingLoop(): void
     {
         $loop = Mockery::mock(LoopInterface::class);
         /** @phpstan-ignore staticMethod.internal */
         Loop::set($loop);
-        $loop->expects('futureTick')->withArgs(static function (callable $listener): bool {
-            $listener();
-
-            return true;
-        })->atLeast()->once();
-        $loop->expects('run')->atLeast()->once();
+        $loop->expects('run')->never();
         $container = Mockery::mock(ContainerInterface::class);
         $container->expects('get')->with(Handler::class)->atLeast()->once()->andReturn(new Handler());
         $eventDispatcher = Mockery::mock(EventDispatcherInterface::class);
         $eventDispatcher->expects('dispatch')->with(self::isInstanceOf(Initialize::class))->atLeast()->once();
         $logger = Mockery::mock(LoggerInterface::class);
-        $logger->expects('log')->with(self::isString(), self::isString(), self::isArray())->times(6);
-        $app = new App($eventDispatcher, $logger, new Run($logger), new Groups($container));
+        $logger->expects('log')->with(self::isString(), self::isString(), self::isArray())->twice();
+        $app = new App($eventDispatcher, $logger, new Groups($container));
         self::assertSame(ExitCode::Success, $app->boot(new Group('group')));
         self::assertSame(ExitCode::Failure, $app->boot(new Group('group')));
     }
