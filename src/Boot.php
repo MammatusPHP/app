@@ -36,10 +36,10 @@ final readonly class Boot
         assert($logger instanceof FallBackToEchoWhenEventLoopCompletesItsLoop);
 
         Loop::futureTick(async(static function () use ($logger, $eventDispatcher, $class): void {
-            $logger->debug('Booting');
             if ($class === App::class) {
                 $eventDispatcher->dispatch(new LifeCycleEvents\Boot());
             } else {
+                $logger->debug('Booting');
                 $eventDispatcher->dispatch(new LifeCycleEvents\Start());
             }
         }));

@@ -27,7 +27,7 @@ final class BootTest extends TestCase
 
             return true;
         })->atLeast()->once();
-        $loop->expects('run')->atLeast()->once();
+        $loop->expects('run')->once();
         $loop->allows('addWriteStream');
         $loop->allows('addReadStream');
         $loop->allows('removeWriteStream');

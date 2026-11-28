@@ -29,7 +29,6 @@ final class App implements Bootable
     public function __construct(
         private readonly EventDispatcherInterface $eventDispatcher,
         LoggerInterface $logger,
-        private readonly Run $run,
         private readonly Groups $groups,
     ) {
         $this->logger = new ContextLogger($logger, [], 'app');
@@ -50,10 +49,6 @@ final class App implements Bootable
 
         $this->groups->boot($group->group);
 
-        $exitCode = ExitCode::Success;
-        $this->run->run($this->logger);
-        $this->logger->debug('Execution completed with exit code: {exitCode}', ['exitCode' => $exitCode->value]);
-
-        return $exitCode;
+        return ExitCode::Success;
     }
 }
