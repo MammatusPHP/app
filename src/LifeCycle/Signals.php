@@ -9,8 +9,11 @@ use Mammatus\LifeCycleEvents\Shutdown;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 use React\EventLoop\Loop;
+use Throwable;
 use WyriHaximus\Broadcast\Contracts\Listener;
 use WyriHaximus\PSR3\ContextLogger\ContextLogger;
+
+use function React\Async\async;
 
 use const SIGINT;
 use const SIGTERM;
@@ -51,9 +54,18 @@ final readonly class Signals implements Listener
             }
 
             $this->logger->debug('Caught {signal} signal', ['signal' => $caughtSName]);
-            $this->logger->notice('Issuing shutdown');
-            $this->eventDispatcher->dispatch(new Shutdown());
-            $this->logger->notice('Shutdown issued');
+
+            // Not from in here: StreamSelectLoop doesn't allow fibers in a signal handler, and the listeners need one
+            Loop::futureTick(async(function (): void {
+                try {
+                    $this->logger->notice('Issuing shutdown');
+                    $this->eventDispatcher->dispatch(new Shutdown());
+                    $this->logger->notice('Shutdown issued');
+                } catch (Throwable $error) {
+                    // The listeners after the one that failed didn't run, and what they had to stop would keep the process going
+                    Loop::futureTick(static fn () => throw $error);
+                }
+            }));
         };
 
         foreach (self::SIGNALS as $signal => $signalName) {
