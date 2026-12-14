@@ -30,7 +30,7 @@ final class FallBackToEchoWhenEventLoopCompletesItsLoop extends AbstractLogger i
     {
         if (! $this->eventLoopStopped) {
             /**
-             * Ignoring this because we're just passing it along
+             * Ignoring this because we're passing it along
              *
              * @phpstan-ignore psr3.interpolated
              */

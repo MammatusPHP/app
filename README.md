@@ -44,16 +44,16 @@ The boot flow follows this sequence:
 
 1. **Binary entry point**: `mammatus` or `mammatus-build` loads the Composer autoloader
 2. **Container creation**: `Factory::create()` builds the PHP-DI container with all definitions from `etc/di/*.php`
-3. **Kernel event**: `Mammatus\LifeCycleEvents\Kernel` is dispatched synchronously
+3. **Kernel event**: `Boot::boot()` dispatches `Mammatus\LifeCycleEvents\Kernel` synchronously
 4. **Event loop**: ReactPHP's event loop starts with async future ticks
 5. **Boot/Start event**: `Boot` event for `mammatus`, `Start` event for `mammatus-build`
 6. **App boot**: the `App` or `Build` class boots, dispatching `Initialize` and booting the specified group
-7. **Event loop runs**: handlers execute within the async event loop
-8. **Shutdown**: the event loop completes and the exit code is returned
+7. **Event loop runs**: handlers run within the async event loop
+8. **Shutdown**: the event loop completes and `Boot::boot()` returns the exit code
 
 ## Configuration
 
-Configuration is loaded from `extra.mammatus.config` paths in `composer.json` across all installed packages. Each package can declare its own configuration files:
+Mammatus loads configuration from `extra.mammatus.config` paths in `composer.json` across all installed packages. Each package can declare its own configuration files:
 
 ```json
 {
@@ -67,11 +67,11 @@ Configuration is loaded from `extra.mammatus.config` paths in `composer.json` ac
 }
 ```
 
-DI definitions are loaded from `etc/di/*.php` files using the [php-di-definitions](https://github.com/php-di-definitions/definitions-gatherer) package.
+Mammatus loads DI definitions from `etc/di/*.php` files using the [php-di-definitions](https://github.com/php-di-definitions/definitions-gatherer) package.
 
 ## Lifecycle Events
 
-The following events are dispatched during the boot process. All events come from the [mammatus/life-cycle-events](https://github.com/MammatusPHP/life-cycle-events) package.
+Mammatus dispatches the following events during the boot process. All events come from the [mammatus/life-cycle-events](https://github.com/MammatusPHP/life-cycle-events) package.
 
 ### Event reference
 
@@ -80,9 +80,9 @@ The following events are dispatched during the boot process. All events come fro
 | `Mammatus\LifeCycleEvents\Kernel` | `Boot::boot()` | Synchronous | [`Mammatus\LifeCycle\Intel`](src/LifeCycle/Intel.php) (logs the PHP version, extensions, and event loop) |
 | `Mammatus\LifeCycleEvents\Boot` | `Boot::boot()` | Async (`Loop::futureTick`) | None |
 | `Mammatus\LifeCycleEvents\Start` | `Boot::boot()` | Async (`Loop::futureTick`) | None |
-| `Mammatus\LifeCycleEvents\Initialize` | `App::boot()` | Async (`Loop::futureTick`) | [`Mammatus\LifeCycle\Output`](src/LifeCycle/Output.php) (removes STD\* streams from the loop), [`Mammatus\LifeCycle\Signals`](src/LifeCycle/Signals.php) (sets up SIGINT/SIGTERM handlers) |
+| `Mammatus\LifeCycleEvents\Initialize` | `App::boot()` | Async (`Loop::futureTick`) | [`Mammatus\LifeCycle\Output`](src/LifeCycle/Output.php) (removes STD\* streams from the loop), [`Mammatus\LifeCycle\Signals`](src/LifeCycle/Signals.php) (sets up `SIGINT`/`SIGTERM` handlers) |
 | `Mammatus\LifeCycleEvents\Build` | `Build::build()` | Synchronous | [`Mammatus\LifeCycle\Container`](src/LifeCycle/Container.php) (generates the compiled PSR-11 container) |
-| `Mammatus\LifeCycleEvents\Shutdown` | `Mammatus\LifeCycle\Signals` | On SIGINT/SIGTERM signal | None |
+| `Mammatus\LifeCycleEvents\Shutdown` | `Mammatus\LifeCycle\Signals` | On `SIGINT`/`SIGTERM` signal | None |
 
 ### Dispatch order
 
@@ -94,7 +94,7 @@ The `mammatus` and `mammatus-build` binaries follow different dispatch paths:
 2. `Boot` (async)
 3. `Initialize` (async, via `App::boot()`)
 4. Application runs in the event loop
-5. `Shutdown` (on SIGINT/SIGTERM)
+5. `Shutdown` (on `SIGINT`/`SIGTERM`)
 
 **`mammatus-build` binary** (compile the container):
 
@@ -103,11 +103,11 @@ The `mammatus` and `mammatus-build` binaries follow different dispatch paths:
 3. `Build` (synchronous, via `Build::build()`)
 4. Process exits
 
-Note that `Kernel` is the only event dispatched synchronously before the event loop starts. All other events fire asynchronously via `Loop::futureTick`, except `Shutdown` which is signal-driven.
+Note that `Kernel` is the one event dispatched synchronously before the event loop starts. Mammatus dispatches all other events asynchronously via `Loop::futureTick`, except `Shutdown` which is signal-driven.
 
 ### How to listen
 
-Listeners implement the [WyriHaximus\Broadcast\Contracts\Listener](https://github.com/wyrihaximus/php-broadcast-contracts) marker interface and a `handle()` method that accepts the event class. Listeners are auto-discovered from the DI container via `ContainerListenerProvider`.
+Listeners need the [WyriHaximus\Broadcast\Contracts\Listener](https://github.com/wyrihaximus/php-broadcast-contracts) marker interface and a `handle()` method that accepts the event class. Listeners are auto-discovered from the DI container via `ContainerListenerProvider`.
 
 ```php
 <?php
@@ -134,7 +134,7 @@ final readonly class OnInitialize implements Listener
 }
 ```
 
-Register the listener in the DI container by adding it to an `etc/di/*.php` file, and it will be automatically discovered and invoked when the event fires.
+Register the listener in the DI container by adding it to an `etc/di/*.php` file, and it will be automatically discovered and invoked when Mammatus dispatches the event.
 
 ## Composer Plugin
 
@@ -156,6 +156,7 @@ The MIT License (MIT)
 
 Copyright © 2026 Cees-Jan Kiewiet
 
+<!-- vale proselint.CurlyQuotes = NO -->
 <!-- vale write-good = NO -->
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -177,3 +178,4 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 <!-- vale neighbor.AllCapsProse = yes -->
 <!-- vale write-good = yes -->
+<!-- vale proselint.CurlyQuotes = yes -->

@@ -66,7 +66,7 @@ final readonly class Boot
             $exitCode = $resultingExitCode;
         }, static function (Throwable $throwable) use (&$exitCode, $logger): void {
             /**
-             * Ignoring this because we're just passing it along
+             * Ignoring this because we're passing it along
              *
              * @phpstan-ignore psr3.interpolated
              */
